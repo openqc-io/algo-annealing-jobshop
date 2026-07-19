@@ -40,7 +40,7 @@
   "status": "available",
   "min_qubits": 4,
   "recommended_backends": [
-    "vortex-annealing-sim"
+    "openqc-annealing-sim"
   ],
   "input_schema": {
     "type": "object",

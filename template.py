@@ -19,7 +19,7 @@ below the constraint gap so it can never pay to violate a constraint.
 TINY demo default (12 variables): 2 jobs x 2 machines, unit durations,
 horizon 3.  Job 0 = machine 0 then machine 1; Job 1 = machine 1 then
 machine 0.  Optimal makespan is 2 (both jobs run in parallel, then
-swap machines).
+swap machines).  Limits: horizon 1..50, total operations <= 50.
 
 Sandbox: no imports — pure dict construction on Python built-ins.
 See vortex_common.algorithm_executor.validate_template_ast.
@@ -35,13 +35,34 @@ _DEFAULT_HORIZON = 3
 _PENALTY = 10.0
 _MAKESPAN_EPS = 0.5
 
+# build()/interpret() run inline in vortex-job's event loop (no timeout);
+# the QUBO build is O(ops^2 * horizon^2), so both must be capped up front.
+_MAX_OPS = 50
+_MAX_HORIZON = 50
+
+
+def _fail(message):
+    """Abort with a descriptive server-side log line. The sandbox exposes
+    no exception classes, so raise via a KeyError carrying the message
+    (executor logs it; the API returns its generic failure envelope)."""
+    return {}[message]
+
+
+def _resolve_horizon(input_data):
+    """Coerce + bound the horizon (shared by build and interpret)."""
+    horizon = int(input_data.get("horizon", _DEFAULT_HORIZON))
+    if horizon < 1 or horizon > _MAX_HORIZON:
+        _fail(f"jobshop: horizon must be between 1 and {_MAX_HORIZON} "
+              f"(got {horizon}); variables = total_ops * horizon")
+    return horizon
+
 
 class AlgorithmTemplate:
 
     def build(self, input_data, ctx):
         backend = ctx.get("backend", "auto") if isinstance(ctx, dict) else "auto"
         jobs = _normalize_jobs(input_data.get("jobs", _DEFAULT_JOBS))
-        horizon = int(input_data.get("horizon", _DEFAULT_HORIZON))
+        horizon = _resolve_horizon(input_data)
         return {
             "type": "annealing",
             "backend_id": backend if backend != "auto" else "vortex-annealing-sim",
@@ -56,7 +77,7 @@ class AlgorithmTemplate:
     def interpret(self, raw_result, input_data):
         result = raw_result if isinstance(raw_result, dict) else {}
         jobs = _normalize_jobs(input_data.get("jobs", _DEFAULT_JOBS))
-        horizon = int(input_data.get("horizon", _DEFAULT_HORIZON))
+        horizon = _resolve_horizon(input_data)
         sample = result.get("best_sample", {})
         ops = _flatten_ops(jobs)
 
@@ -158,6 +179,11 @@ def _normalize_jobs(jobs):
             cj.append([machine, duration])
         if cj:
             clean.append(cj)
+    total_ops = sum(len(job) for job in clean)
+    if total_ops > _MAX_OPS:
+        # The QUBO build iterates op pairs x horizon^2 — bound it up front
+        # (build/interpret run inline in vortex-job, no timeout).
+        _fail(f"jobshop: {total_ops} operations exceeds the {_MAX_OPS}-op limit")
     return clean
 
 

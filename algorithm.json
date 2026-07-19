@@ -18,7 +18,7 @@
   "difficulty": "intermediate",
   "computation_model": "annealing",
   "algorithm_type": "annealing",
-  "qubit_count": 6,
+  "qubit_count": 12,
   "tags": [
     "annealing",
     "optimization",
@@ -33,10 +33,55 @@
     "year_introduced": 2015,
     "references": [
       "https://doi.org/10.1103/PhysRevX.5.031040"
-    ]
+    ],
+    "academic_intro": "Job-shop scheduling assigns each job's ordered operations to machines without overlaps, minimising the makespan. This template uses the time-indexed QUBO of Venturelli et al. (PRX 2015): x_{o,t}=1 iff operation o starts at time t, with one-start, precedence and machine-conflict penalties plus a small early-finish bias.",
+    "expected_takeaway": "You will see annealing find the parallel machine-swap schedule (makespan 2) for the demo instance, and how constraint violations are honestly flagged when a sample is infeasible."
   },
-  "status": "coming-soon",
-  "blockers": [
-    "Runnable circuit / template implementation pending."
-  ]
+  "status": "available",
+  "min_qubits": 4,
+  "recommended_backends": [
+    "vortex-annealing-sim"
+  ],
+  "input_schema": {
+    "type": "object",
+    "required": [],
+    "properties": {
+      "jobs": {
+        "type": "array",
+        "description": "List of jobs; each job is an ordered list of [machine, duration] operations. Default: 2 jobs x 2 machines, unit durations (12 QUBO variables)."
+      },
+      "horizon": {
+        "type": "number",
+        "description": "Number of discrete start-time slots (default 3). Variables = total_ops * horizon."
+      },
+      "num_reads": {
+        "type": "number",
+        "description": "Number of annealing samples (default 2000)"
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "schedule": {
+        "type": "object"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "makespan": {
+        "type": "number"
+      },
+      "violations": {
+        "type": "object"
+      },
+      "best_energy": {
+        "type": "number"
+      },
+      "num_variables": {
+        "type": "number"
+      }
+    }
+  },
+  "template_path": "template.py"
 }

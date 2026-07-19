@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | Slug | `annealing-jobshop` |
-| Qubits | 6 |
+| Qubits | 12 |
 | Industries | logistics |
 | Techniques | annealing |
 | Difficulty | intermediate |
@@ -15,9 +15,32 @@
 | Access | `open` |
 | License | Apache-2.0 |
 
-## Circuit
+## How it works
 
-_Coming soon — runnable implementation pending._
+No circuit — this is an annealing algorithm. `template.py` emits the
+time-indexed QUBO of Venturelli, Marchand & Rojo, *Quantum Annealing
+Implementation of Job-Shop Scheduling*, Phys. Rev. X 5, 031040 (2015):
+binary `x_{o,t} = 1` iff operation `o` starts at time `t`, with quadratic
+penalties for (1) each operation starting exactly once, (2) precedence
+within a job, (3) two operations overlapping on the same machine — plus a
+small linear early-finish bias on each job's last operation (kept below the
+constraint gap) to prefer shorter makespans.
+
+**Default instance (TINY, 12 variables)**: 2 jobs × 2 machines, unit
+durations, horizon 3. Job 0 = machine 0 → machine 1; Job 1 = machine 1 →
+machine 0. Optimal makespan is 2 (jobs run in parallel, then swap machines).
+
+**Inputs** (all optional — `{}` runs the demo):
+
+- `jobs`: list of jobs, each an ordered list of `[machine, duration]`
+- `horizon`: number of discrete start slots (default 3)
+- `num_reads`: annealing samples (default 2000)
+
+**Output**: decoded `schedule` (per-job start/end per operation), `valid`,
+`makespan` (reported **only** for a fully valid schedule), and a
+`violations` object (`no_start`, `multiple_starts`, `precedence`,
+`machine_conflicts`) re-checked on the decoded schedule — annealing is a
+heuristic and may return infeasible samples; they are flagged, not hidden.
 
 ## How to run
 

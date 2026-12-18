@@ -70,7 +70,7 @@ class AlgorithmTemplate:
             "annealing_config": {
                 "problem_type": "qubo",
                 "qubo": _jobshop_to_qubo(jobs, horizon),
-                "num_reads": input_data.get("num_reads", 2000),
+                "num_reads": input_data.get("num_reads", 1000),
             },
         }
 

@@ -1,7 +1,7 @@
 {
   "slug": "annealing-jobshop",
   "name": "Job-Shop Scheduling (Annealing)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "openqc-team",
   "license": "Apache-2.0",
   "description": "Solve job-shop scheduling via annealing with QUBO encoding. Each job has ordered tasks assigned to machines with durations. Minimizes makespan (latest completion time). Real-world operations research problem used in manufacturing, logistics, and project management. Based on Venturelli et al., Physical Review X (2015).",
@@ -56,7 +56,7 @@
       },
       "num_reads": {
         "type": "number",
-        "description": "Number of annealing samples (default 2000)"
+        "description": "Number of annealing samples (default 1000)"
       }
     }
   },
